@@ -1,0 +1,40 @@
+{
+  "accuracy": 0.835,
+  "precision": 0.8101851851851852,
+  "recall": 0.875,
+  "f1": 0.8413461538461539,
+  "classification_report": {
+    "Negative": {
+      "precision": 0.8641304347826086,
+      "recall": 0.795,
+      "f1-score": 0.828125,
+      "support": 200.0
+    },
+    "Positive": {
+      "precision": 0.8101851851851852,
+      "recall": 0.875,
+      "f1-score": 0.8413461538461539,
+      "support": 200.0
+    },
+    "accuracy": 0.835,
+    "macro avg": {
+      "precision": 0.837157809983897,
+      "recall": 0.835,
+      "f1-score": 0.8347355769230769,
+      "support": 400.0
+    },
+    "weighted avg": {
+      "precision": 0.8371578099838969,
+      "recall": 0.835,
+      "f1-score": 0.834735576923077,
+      "support": 400.0
+    }
+  },
+  "train_size": 1600,
+  "test_size": 400,
+  "dataset_size": 2000,
+  "label_counts": {
+    "Positive": 1000,
+    "Negative": 1000
+  }
+}

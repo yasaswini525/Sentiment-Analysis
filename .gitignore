@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Downloaded corpus and generated model binaries
+models/
+nltk_data/
+data/raw/
+
+# Notebook/editor
+.ipynb_checkpoints/
+.vscode/
+
+# OS files
+Thumbs.db
+.DS_Store
