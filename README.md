@@ -1,234 +1,254 @@
 # Sentiment Analysis of Customer Reviews Using Machine Learning
 
-**Task 3 — Beginner Level | Natural Language Processing | Binary Classification**
+**Task 3 — Beginner Level (15 Marks) | Natural Language Processing (NLP) | Binary Classification**
 
-This project uses NLTK's public Movie Reviews corpus to train a reproducible
-baseline model that classifies review text as **Positive** or **Negative**.
-It demonstrates a complete beginner workflow: data inspection, text cleaning,
-exploratory charts, TF-IDF features, Logistic Regression, real test-set
-evaluation, and a small interactive Streamlit predictor.
+A beginner-friendly, reproducible machine learning project that analyzes review text and classifies customer sentiment as **Positive** or **Negative** using **Python, NLTK, TF-IDF Vectorization, Logistic Regression**, and **Multinomial Naive Bayes** (comparison model). It also includes an interactive **CLI predictor** and a clean **Streamlit web app**.
 
-> **Scope note:** Movie reviews are used as a public, labeled proxy dataset.
-> Their language and class balance may not represent reviews for any particular
-> company. Treat the results as an educational baseline, not a production
-> service or a measurement of general customer satisfaction.
+> **Scope Note:** This project uses the public **NLTK Movie Reviews Corpus** (2,000 balanced reviews) as a licensed proxy for customer feedback. Real-world business reviews vary in length, slang, and class balance, so production deployments should be validated and retrained on domain-specific labeled data.
+
+---
 
 ## Objectives
 
-- Load labeled positive/negative review data automatically from NLTK.
-- Inspect missing values, duplicates, dimensions, and sentiment counts.
-- Clean, tokenize, remove stopwords, and stem text consistently.
-- Explore sentiment counts, term frequency, word-cloud-style plots, and review length.
-- Train TF-IDF + Logistic Regression with an 80:20 stratified split (`random_state=42`).
-- Calculate actual test accuracy, precision, recall, F1-score, classification report, and confusion matrix.
-- Predict a custom review through Python or the optional Streamlit UI.
+- Automatically load a publicly available, labeled review corpus from NLTK into a Pandas DataFrame.
+- Perform data auditing (dimensions, types, missing values, duplicates, and class balance) and data cleaning.
+- Apply a consistent NLP preprocessing pipeline: lowercasing, HTML/punctuation cleaning, NLTK tokenization, negation-aware stopword removal, and Porter stemming.
+- Explore the dataset visually with sentiment counts, positive/negative word clouds, top frequent terms, and review-length comparisons.
+- Extract numerical features with **TF-IDF Vectorization** fitted **strictly on training data** (zero data leakage).
+- Train **Logistic Regression** on a reproducible **80:20 stratified split (`random_state=42`)**, and compare against **Multinomial Naive Bayes**.
+- Evaluate real held-out predictions using **Accuracy, Precision, Recall, F1-score, Confusion Matrix**, and **Classification Report**.
+- Provide an interactive prediction script and optional Streamlit interface for custom reviews.
 
-## Technologies
+---
 
-| Area | Tools |
+## Technologies Used
+
+| Category | Tools / Libraries |
 |---|---|
-| Language/data | Python, Pandas, NumPy |
-| NLP | NLTK, TF-IDF |
-| Modeling/evaluation | Scikit-learn, Logistic Regression |
+| Programming Language | Python 3.12+ |
+| Data Handling | Pandas, NumPy |
+| Natural Language Processing | NLTK (`movie_reviews`, `stopwords`, `RegexpTokenizer`, `PorterStemmer`) |
+| Feature Extraction | Scikit-learn `TfidfVectorizer` (unigrams + bigrams, max 10,000 features) |
+| Machine Learning Models | Logistic Regression (Primary), Multinomial Naive Bayes (Comparison) |
+| Evaluation & Persistence | Scikit-learn metrics, Joblib |
 | Visualization | Matplotlib, Seaborn |
-| Notebook/application | Jupyter Notebook, Streamlit |
-| Version control | Git and GitHub |
+| Interactive App & Notebook | Jupyter Notebook, Streamlit |
+| Version Control | Git and GitHub |
 
-## Dataset and attribution
+---
 
-The [NLTK Movie Reviews corpus](https://www.nltk.org/nltk_data/) contains 2,000
-movie reviews (1,000 positive and 1,000 negative), originally collected by
-Bo Pang and Lillian Lee. NLTK downloads the data the first time the notebook or
-training script runs. No raw review dataset is included in this repository.
+## Dataset Source
 
-The NLTK data package metadata lists the corpus as **Creative Commons
-Attribution 4.0 International (CC BY 4.0)**. Attribute the original authors,
-Bo Pang and Lillian Lee, and the NLTK data repository when reusing the dataset.
-More details and loading instructions are in [`data/README.md`](data/README.md).
+- **Dataset:** [NLTK Movie Reviews Corpus](https://www.nltk.org/nltk_data/) (`corpora/movie_reviews`)
+- **Original Authors:** Bo Pang and Lillian Lee (Cornell University)
+- **Size:** 2,000 English-language movie reviews (**1,000 Positive**, **1,000 Negative**)
+- **License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**), as listed in NLTK package metadata.
+- **Storage:** Downloaded automatically on demand by `src/data_preprocessing.py`. Raw dataset files are **not** committed to GitHub. See [`data/README.md`](data/README.md) for attribution and details.
 
-## Project structure
+---
+
+## Project Folder Structure
 
 ```text
 sentiment-analysis-project/
 ├── data/
-│   └── README.md
+│   └── README.md                        # Dataset source, license, and loading notes
 ├── notebooks/
-│   └── Sentiment_Analysis.ipynb
+│   └── Sentiment_Analysis.ipynb         # Complete 17-section executed notebook
 ├── src/
-│   ├── data_preprocessing.py
-│   ├── train_model.py
-│   └── predict_sentiment.py
+│   ├── data_preprocessing.py            # Shared dataset loader & NLP cleaning pipeline
+│   ├── train_model.py                   # Training, model comparison, charts & metrics export
+│   └── predict_sentiment.py             # CLI & reusable custom-review prediction module
 ├── app/
-│   └── app.py
+│   └── app.py                           # Interactive Streamlit web application
 ├── outputs/
-│   ├── sentiment_distribution.png
-│   ├── positive_wordcloud.png
-│   ├── negative_wordcloud.png
-│   ├── most_frequent_words.png
-│   ├── review_length_distribution.png
-│   ├── confusion_matrix.png
-│   ├── model_performance.png
-│   └── metrics.json
-├── requirements.txt
-├── README.md
-├── .gitignore
-└── LICENSE
+│   ├── sentiment_distribution.png       # Bar chart + donut chart of class balance
+│   ├── positive_wordcloud.png           # High-contrast word cloud (Positive reviews)
+│   ├── negative_wordcloud.png           # High-contrast word cloud (Negative reviews)
+│   ├── most_frequent_words.png          # Top 15 stemmed words bar chart
+│   ├── review_length_distribution.png   # Histogram + boxplot of review lengths
+│   ├── confusion_matrix.png             # Confusion matrix heatmaps (LR vs. NB)
+│   ├── model_performance.png            # Grouped bar chart comparing model metrics
+│   └── metrics.json                     # Actual computed evaluation results
+├── requirements.txt                     # Python dependencies
+├── README.md                            # Project documentation
+├── .gitignore                           # Excludes .venv, models, raw NLTK data, cache
+└── LICENSE                              # MIT License
 ```
 
-`models/` and downloaded NLTK data are generated locally and excluded from Git.
-The app and predictor automatically train and save the artifacts the first time
-they are needed.
+> Local binary artifacts in `models/` (`sentiment_model.joblib`, `tfidf_vectorizer.joblib`) and raw NLTK downloads are excluded from Git via `.gitignore` and regenerated automatically when running the scripts or app.
 
-## Installation (VS Code on Windows)
+---
 
-Open the project folder in VS Code, then open **Terminal → New Terminal**. In
-PowerShell, create a virtual environment and install dependencies:
+## Installation Instructions (VS Code on Windows)
+
+1. Open the project folder in **VS Code**.
+2. Open **Terminal → New Terminal** (PowerShell).
+3. Create a virtual environment, activate it, and install dependencies:
 
 ```powershell
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell prevents environment activation, either allow it for the current
-terminal (`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`) or call
-the environment's Python directly:
+If PowerShell blocks script execution, run:
 
 ```powershell
-& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-In VS Code, choose `.venv` as the Python interpreter. NLTK downloads the corpus
-and stopwords on the first run, so an internet connection is needed initially.
+or invoke the virtual environment directly:
 
-## Run the project
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-### Jupyter notebook
+> Select `.venv` as the Python interpreter in VS Code. On the first run, an internet connection is required so NLTK can download the `movie_reviews` and `stopwords` corpora.
+
+---
+
+## Execution Instructions
+
+### 1. Run the Jupyter Notebook
 
 ```powershell
 jupyter notebook
 ```
 
-Open `notebooks/Sentiment_Analysis.ipynb` and run all cells from top to bottom.
-The notebook generates charts in `outputs/` and displays the actual metrics.
+Open `notebooks/Sentiment_Analysis.ipynb` to view all 17 documented sections and executed outputs (or click **Kernel → Restart & Run All** to reproduce every result live).
 
-### Train from the command line
-
-From the project root:
+### 2. Train Models & Generate All Charts (CLI)
 
 ```powershell
 python src/train_model.py
 ```
 
-This downloads/loads data, trains the model, prints the computed test metrics,
-and creates `models/` plus the charts and `outputs/metrics.json`.
+This downloads/loads the corpus, preprocesses the text, trains both **Logistic Regression** and **Multinomial Naive Bayes**, prints real test-set metrics, saves charts to `outputs/`, writes `outputs/metrics.json`, and saves the trained model artifacts under `models/`.
 
-### Predict one custom review in the terminal
+### 3. Predict a Custom Review (Terminal)
+
+Pass a review directly:
 
 ```powershell
 python src/predict_sentiment.py "The story was engaging and the acting was excellent."
 ```
 
-The predictor uses the same `clean_review` function as training. It creates
-the local model artifacts automatically if they do not yet exist.
+Or run interactively (enter multiple reviews, type `quit` to exit):
 
-### Streamlit application
+```powershell
+python src/predict_sentiment.py
+```
+
+### 4. Launch the Streamlit Web App (Optional UI)
 
 ```powershell
 streamlit run app/app.py
 ```
 
-Enter a review in the browser page and select **Analyze sentiment**. The first
-prediction may take longer because it downloads the NLTK data and trains the
-baseline model. Predictions are estimates and may be incorrect.
+Enter any custom review or click one of the sample buttons to inspect the predicted sentiment, confidence score, class probabilities, and exact preprocessed text.
 
-## Data preparation methodology
+---
 
-1. Load both labeled categories from the NLTK corpus into a DataFrame.
-2. Inspect the first rows, shape, types, missing values, duplicate pairs, and label counts.
-3. Keep valid non-empty reviews and remove exact duplicate review/label pairs.
-4. Decode HTML entities, lowercase text, remove HTML tags and non-letter punctuation.
-5. Tokenize with NLTK's `RegexpTokenizer`, remove NLTK English stopwords (while keeping `not`, `no`, and `nor` because negation changes polarity), and apply Porter stemming.
-6. Preserve both the original and cleaned review text so outputs remain interpretable.
+## Data Preprocessing Methodology
 
-No manually created dataset records or model scores are used.
+Both training and prediction share `src/data_preprocessing.py`:
 
-## Machine learning and metrics
+1. Load both labeled categories (`pos` and `neg`) into a Pandas DataFrame (`review`, `sentiment`).
+2. Audit dimensions, data types, missing values (`0`), exact duplicate pairs (`0`), and label balance (`1,000` Positive / `1,000` Negative).
+3. Decode HTML entities and convert text to lowercase.
+4. Strip HTML tags, punctuation, numbers, special characters, and extra spaces.
+5. Tokenize with NLTK's `RegexpTokenizer(r"[a-z]+")`.
+6. Remove English stopwords via NLTK — **while preserving negation words (`not`, `no`, `nor`)** so phrases like `"not good"` keep their negative meaning.
+7. Apply **Porter Stemming** to normalize word variants (e.g., `"performances"` → `"perform"`).
 
-The cleaned text is split into **80% training / 20% testing** using stratification
-and `random_state=42`. `TfidfVectorizer` (unigrams and bigrams, up to 10,000
-features) is fitted **only on training reviews**; the fitted vectorizer then
-transforms the held-out test reviews. Logistic Regression is trained on the
-training features.
+---
 
-The project calculates the following from the actual held-out predictions:
+## Machine Learning Algorithm & Evaluation
 
-- **Accuracy:** share of all test reviews predicted correctly.
-- **Precision (Positive):** share of predicted-positive reviews that are actually positive.
-- **Recall (Positive):** share of actual positive reviews that the model detects.
-- **F1-score (Positive):** harmonic balance of positive precision and recall.
-- **Classification report and confusion matrix:** per-label scores and actual/predicted counts.
+- **Feature Extraction:** `TfidfVectorizer(max_features=10000, ngram_range=(1, 2), min_df=2)` fitted **strictly on the training set** to prevent data leakage.
+- **Train-Test Split:** Stratified **80:20** split with `random_state=42` (`1,600` training reviews, `400` held-out test reviews).
+- **Primary Model:** `LogisticRegression(max_iter=1000, random_state=42)`
+- **Comparison Model:** `MultinomialNB()`
 
-No performance values are hard-coded. Use the notebook or training command to
-see the metrics produced in your environment.
+### Actual Held-Out Test Set Results (`n = 400`)
+
+All values below are copied directly from [`outputs/metrics.json`](outputs/metrics.json), produced by executing the pipeline on the real dataset:
+
+| Model | Accuracy | Precision (Positive) | Recall (Positive) | F1-Score (Positive) |
+|---|---:|---:|---:|---:|
+| **Logistic Regression (Primary)** | **0.8350** (83.5%) | **0.8102** | **0.8750** | **0.8413** |
+| Multinomial Naive Bayes (Comparison) | 0.8075 (80.8%) | 0.8060 | 0.8100 | 0.8080 |
+
+#### Logistic Regression Confusion Matrix Breakdown
+- **True Negatives (TN):** `159` — Actual Negative predicted Negative
+- **False Positives (FP):** `41` — Actual Negative predicted Positive
+- **False Negatives (FN):** `25` — Actual Positive predicted Negative
+- **True Positives (TP):** `175` — Actual Positive predicted Positive
+
+> **What these metrics mean:** **Accuracy** is the overall share of correct predictions. **Precision** asks: *when we predict Positive, how often are we right?* **Recall** asks: *of all truly Positive reviews, how many did we catch?* **F1-score** combines Precision and Recall into a single balanced measure.
+
+---
 
 ## Visualizations
 
-Run the notebook or training script to generate these figures from the dataset
-and model results:
-
-| Chart | Preview |
+| Visualization | Preview |
 |---|---|
-| Sentiment distribution | ![Sentiment distribution](outputs/sentiment_distribution.png) |
-| Positive review terms | ![Positive word cloud](outputs/positive_wordcloud.png) |
-| Negative review terms | ![Negative word cloud](outputs/negative_wordcloud.png) |
-| Frequent cleaned terms | ![Frequent words](outputs/most_frequent_words.png) |
-| Review lengths | ![Review lengths](outputs/review_length_distribution.png) |
-| Confusion matrix | ![Confusion matrix](outputs/confusion_matrix.png) |
-| Test metrics | ![Model performance](outputs/model_performance.png) |
+| **Sentiment Distribution** | ![Sentiment Distribution](outputs/sentiment_distribution.png) |
+| **Positive Reviews Word Cloud** | ![Positive Word Cloud](outputs/positive_wordcloud.png) |
+| **Negative Reviews Word Cloud** | ![Negative Word Cloud](outputs/negative_wordcloud.png) |
+| **Top 15 Most Frequent Words** | ![Most Frequent Words](outputs/most_frequent_words.png) |
+| **Review Length Distribution** | ![Review Length Distribution](outputs/review_length_distribution.png) |
+| **Confusion Matrices (LR vs. NB)** | ![Confusion Matrix](outputs/confusion_matrix.png) |
+| **Model Performance Comparison** | ![Model Performance Comparison](outputs/model_performance.png) |
 
-The word-cloud-style figures are rendered with Matplotlib using term frequency
-and a fixed ordering, avoiding extra native build dependencies.
+> Word clouds are rendered deterministically using Matplotlib with rank-scaled contrast so the most frequent terms appear largest and darkest, avoiding native C-extension build issues across Python versions.
 
-## Business insights and responsible use
+---
 
-Notebook-generated insights summarize actual class counts, frequent cleaned
-terms in each class, average review lengths, and model metrics. As a starting
-point, a business could use validated sentiment trends to identify recurring
-complaints, track changes after service improvements, and prioritize feedback
-for human review. The corpus is balanced and about movies, so its label share
-does not estimate the sentiment of a real customer base.
+## Key Business Insights
 
-Automated classification can miss sarcasm, context, mixed sentiment, and
-domain-specific phrases. It can also drift as language or products change.
-Validate on representative, consented, labeled business data; review errors;
-and keep people involved in consequential decisions.
+1. **Balanced Benchmark:** The cleaned dataset contains **1,000 Positive (50.0%)** and **1,000 Negative (50.0%)** reviews with **0 missing values** and **0 exact duplicates**, making it a reliable beginner evaluation benchmark.
+2. **Domain Words Overlap Heavily:** Terms like `film`, `movi`, `one`, `charact`, and `scene` appear frequently in both classes — proving that **TF-IDF weighting** is essential instead of raw word counts alone.
+3. **Review Length Comparison:** Positive reviews average **787.1 words** (median **731.5**) versus **705.6 words** (median **668.5**) for negative reviews, though large overlap means length alone cannot predict sentiment.
+4. **Clear Model Separation:** Logistic Regression achieved **83.5% accuracy (F1: 0.8413)**, outperforming Multinomial Naive Bayes (**80.8% accuracy, F1: 0.8080**) on the exact same 400 unseen reviews.
+5. **Actionable Error Profile:** Logistic Regression produced fewer False Negatives (**25**) than False Positives (**41**). For reputation monitoring, businesses may tune the probability threshold to catch more negative complaints before they escalate.
+6. **Interpretable Signals:** Inspecting Logistic Regression coefficients reveals transparent positive and negative keywords driving each prediction — useful for auditing trust in customer-facing analytics.
+7. **Operational Value:** Automated sentiment classification helps teams summarize thousands of reviews quickly, spot complaint spikes after product launches, and prioritize urgent customer support tickets.
+8. **Limitations:** Automated bag-of-words models can misclassify sarcasm, mixed reviews, evolving slang, and cross-domain text. Human oversight remains important for high-impact decisions.
 
-## Grading criteria mapping
+---
 
-| Criterion | Evidence in this repository |
-|---|---|
-| Data preparation (4) | Raw-data checks, duplicate handling, HTML/text cleaning, NLTK tokenization, stopwords, stemming, before/after example |
-| Analysis/model quality (5) | EDA, leakage-safe TF-IDF, reproducible Logistic Regression split, test predictions and computed metrics |
-| Visualization (3) | Sentiment chart, positive/negative term clouds, frequent words, review length, confusion matrix, metric chart |
-| Insights/documentation (3) | Dataset attribution, workflow instructions, computed insights, limitations, business context, GitHub setup |
+## Grading Criteria Mapping (15 Marks)
 
-## Conclusion and future enhancements
+| Criterion | Marks | Where Demonstrated |
+|---|---:|---|
+| Data Preparation | 4 | Raw audit, missing/duplicate checks, HTML & punctuation cleaning, NLTK tokenization, negation-aware stopwords, stemming, step-by-step & before/after examples |
+| Analysis / Model Quality | 5 | EDA summary stats, leakage-free TF-IDF, reproducible 80:20 split, Logistic Regression + Multinomial Naive Bayes comparison, actual metrics & reports |
+| Visualization | 3 | 7 crisp Matplotlib/Seaborn charts covering distribution, word clouds, frequent terms, review lengths, confusion matrices, and model comparison |
+| Insights & Documentation | 3 | 8 data-backed business insights, limitations, dataset attribution, executed notebook, Streamlit app, clean README & Git setup |
+| **Total** | **15** | **Complete & GitHub-ready** |
 
-This repository provides a fully reproducible classroom baseline, shared
-preprocessing for notebook and application, and clear test-set evaluation.
-Potential next steps include validating on a domain-specific labeled dataset,
-comparing Multinomial Naive Bayes, tuning thresholds, analyzing error examples,
-tracking sentiment over time, and adding model/data drift monitoring.
+---
 
-## Publish to a public GitHub repository
+## Conclusion & Future Enhancements
 
-1. On GitHub, choose **New repository**, give it a name such as
-   `sentiment-analysis-project`, set visibility to **Public**, and create it
-   **without** initializing it with a README, license, or `.gitignore` (these
-   files already exist here).
-2. In the VS Code terminal opened at this project folder, run:
+This project demonstrates a complete, end-to-end NLP workflow from raw text loading to model evaluation and interactive prediction. Every metric, chart, and insight is reproducibly computed from the actual dataset without fabricated values.
+
+**Future Enhancements:**
+- Retrain on real e-commerce, app-store, or restaurant customer reviews.
+- Expand from binary classification to **3-class sentiment** (`Positive`, `Neutral`, `Negative`).
+- Tune hyperparameters with `GridSearchCV` and evaluate Linear SVM or pretrained transformers (e.g., DistilBERT).
+- Perform detailed error analysis on misclassified reviews to better capture sarcasm and mixed opinions.
+
+---
+
+## Publish to a Public GitHub Repository
+
+1. Go to GitHub and click **New repository**.
+2. Name it (e.g., `sentiment-analysis-project`), choose **Public**, and create it **without** adding a README, `.gitignore`, or license (this project already includes them).
+3. In the VS Code terminal at the project root, run:
 
 ```powershell
 git init
@@ -239,9 +259,4 @@ git remote add origin YOUR_GITHUB_REPOSITORY_URL
 git push -u origin main
 ```
 
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the HTTPS URL shown by GitHub, for
-example `https://github.com/YOUR_USERNAME/sentiment-analysis-project.git`.
-GitHub will use its normal browser/device sign-in flow if authentication is
-needed. **Never put a password or access token in the repository or command.**
-#   S e n t i m e n t - A n a l y s i s  
- 
+Replace `YOUR_GITHUB_REPOSITORY_URL` with your repository's HTTPS URL (e.g., `https://github.com/YOUR_USERNAME/sentiment-analysis-project.git`). **Never store your GitHub password or access token inside any project file or commit.**

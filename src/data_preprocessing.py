@@ -1,4 +1,9 @@
-"""Dataset loading and shared text preprocessing for the sentiment project."""
+"""Dataset loading and shared text preprocessing for the sentiment project.
+
+Both the Jupyter notebook, the training script, the CLI predictor, and the
+Streamlit web app import functions from this module so that training and
+prediction always use the exact same cleaning pipeline.
+"""
 
 from __future__ import annotations
 
@@ -14,12 +19,16 @@ from nltk.stem import PorterStemmer
 from nltk.tokenize import RegexpTokenizer
 
 
+# Tokenizer that keeps only alphabetic word tokens (removes punctuation & numbers).
 _TOKENIZER = RegexpTokenizer(r"[a-z]+")
+# Porter Stemmer reduces words to their root form (e.g., "enjoyed" -> "enjoy").
 _STEMMER = PorterStemmer()
+# Keep negation words because removing them can flip the sentiment of a sentence.
+_NEGATION_WORDS = frozenset({"not", "no", "nor"})
 
 
 def ensure_nltk_data() -> None:
-    """Download the NLTK corpora needed by this project when they are absent."""
+    """Download required NLTK corpora automatically if they are not yet installed."""
     for package in ("movie_reviews", "stopwords"):
         try:
             nltk.data.find(f"corpora/{package}")
@@ -32,7 +41,12 @@ def ensure_nltk_data() -> None:
 
 
 def load_movie_reviews() -> pd.DataFrame:
-    """Load NLTK's balanced movie-review corpus into a two-column DataFrame."""
+    """Load NLTK's balanced Movie Reviews corpus into a Pandas DataFrame.
+
+    Returns a DataFrame with two columns:
+      - review: raw review text
+      - sentiment: 'Positive' or 'Negative'
+    """
     ensure_nltk_data()
     rows = []
     for category in ("pos", "neg"):
@@ -49,27 +63,56 @@ def load_movie_reviews() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def _english_stopwords() -> frozenset[str]:
+    """Return cached English stopwords from NLTK (excluding core negations)."""
     ensure_nltk_data()
-    return frozenset(stopwords.words("english"))
+    return frozenset(stopwords.words("english")).difference(_NEGATION_WORDS)
+
+
+def preprocess_steps(text: str, remove_stopwords: bool = True) -> dict[str, object]:
+    """Run every NLP preprocessing step and return intermediate results.
+
+    Useful for learning and displaying before-and-after transformations step by step.
+    """
+    if not isinstance(text, str):
+        text = ""
+
+    # 1. Decode HTML entities and convert text to lowercase.
+    lowercased = unescape(text).lower()
+    # 2. Remove HTML tags, special characters, numbers, and extra spaces.
+    no_html = re.sub(r"<[^>]*>", " ", lowercased)
+    cleaned_chars = re.sub(r"[^a-z\s]", " ", no_html)
+    normalized = re.sub(r"\s+", " ", cleaned_chars).strip()
+    # 3. Tokenize the cleaned text using NLTK's RegexpTokenizer.
+    tokens = _TOKENIZER.tokenize(no_html)
+    # 4. Remove English stopwords (keeping not, no, nor).
+    if remove_stopwords:
+        stop_words = _english_stopwords()
+        filtered_tokens = [token for token in tokens if token not in stop_words]
+    else:
+        filtered_tokens = list(tokens)
+    # 5. Apply Porter stemming to reduce words to their base form.
+    stemmed_tokens = [_STEMMER.stem(token) for token in filtered_tokens]
+
+    return {
+        "original": text,
+        "lowercased": lowercased,
+        "no_html_no_punct": normalized,
+        "tokens": tokens,
+        "filtered_tokens": filtered_tokens,
+        "stemmed_tokens": stemmed_tokens,
+        "final_text": " ".join(stemmed_tokens),
+    }
 
 
 def clean_review(text: str, remove_stopwords: bool = True) -> str:
-    """Normalize review text, tokenize with NLTK, remove stopwords, and stem."""
+    """Clean one review string and return space-separated stemmed tokens."""
     if not isinstance(text, str):
         return ""
-
-    text = unescape(text).lower()
-    text = re.sub(r"<[^>]*>", " ", text)
-    tokens = _TOKENIZER.tokenize(text)
-    if remove_stopwords:
-        # Keep negations because removing them can reverse a review's meaning.
-        ignored_words = _english_stopwords().difference({"not", "no", "nor"})
-        tokens = [token for token in tokens if token not in ignored_words]
-    return " ".join(_STEMMER.stem(token) for token in tokens)
+    return str(preprocess_steps(text, remove_stopwords=remove_stopwords)["final_text"])
 
 
 def prepare_dataset(frame: pd.DataFrame) -> pd.DataFrame:
-    """Drop invalid/duplicate rows and add a consistently cleaned review column."""
+    """Validate columns, remove missing/empty/duplicate rows, and add clean text."""
     required_columns = {"review", "sentiment"}
     missing_columns = required_columns.difference(frame.columns)
     if missing_columns:
@@ -87,5 +130,5 @@ def prepare_dataset(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def project_root() -> Path:
-    """Return the project root regardless of the caller's working directory."""
+    """Return the project root directory regardless of the caller's working directory."""
     return Path(__file__).resolve().parents[1]

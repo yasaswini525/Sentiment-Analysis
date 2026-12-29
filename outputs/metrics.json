@@ -3,6 +3,16 @@
   "precision": 0.8101851851851852,
   "recall": 0.875,
   "f1": 0.8413461538461539,
+  "confusion_matrix": [
+    [
+      159,
+      41
+    ],
+    [
+      25,
+      175
+    ]
+  ],
   "classification_report": {
     "Negative": {
       "precision": 0.8641304347826086,
@@ -30,11 +40,62 @@
       "support": 400.0
     }
   },
+  "comparison_models": {
+    "Logistic Regression": {
+      "accuracy": 0.835,
+      "precision": 0.8101851851851852,
+      "recall": 0.875,
+      "f1": 0.8413461538461539,
+      "confusion_matrix": [
+        [
+          159,
+          41
+        ],
+        [
+          25,
+          175
+        ]
+      ]
+    },
+    "Multinomial Naive Bayes": {
+      "accuracy": 0.8075,
+      "precision": 0.8059701492537313,
+      "recall": 0.81,
+      "f1": 0.8079800498753117,
+      "confusion_matrix": [
+        [
+          161,
+          39
+        ],
+        [
+          38,
+          162
+        ]
+      ]
+    }
+  },
+  "raw_dataset_size": 2000,
+  "dataset_size": 2000,
+  "duplicates_removed": 0,
   "train_size": 1600,
   "test_size": 400,
-  "dataset_size": 2000,
+  "tfidf_features": 10000,
   "label_counts": {
     "Positive": 1000,
     "Negative": 1000
+  },
+  "review_length_words": {
+    "Negative": {
+      "mean": 705.6,
+      "median": 668.5,
+      "min": 17,
+      "max": 2181
+    },
+    "Positive": {
+      "mean": 787.1,
+      "median": 731.5,
+      "min": 130,
+      "max": 2678
+    }
   }
 }
